@@ -16,7 +16,7 @@ using Eco.Shared.Localization;
 using Eco.Shared.Utils;
 using Newtonsoft.Json;
 
-namespace FileroGnomeMod;
+namespace FilEcoMod;
 
 public static class DataExporter
 {
@@ -45,11 +45,11 @@ public static class DataExporter
                 RecipeManager.AllRecipeFamilies.SelectMany(recipeFamily => recipeFamily.Recipes.Select(recipe => new RecipeExported(recipeFamily, recipe, TalentManager.AllTalents))).ToList()
             );
 
-            File.WriteAllText("filero_gnome_data.json", JsonConvert.SerializeObject(data, options));
+            File.WriteAllText("fil_eco_data.json", JsonConvert.SerializeObject(data, options));
         }
         catch (Exception e)
         {
-            File.WriteAllText("eco_gnome_error.txt", e.ToString());
+            File.WriteAllText("fil_eco_error.txt", e.ToString());
 
             Console.WriteLine(e);
         }
@@ -125,7 +125,7 @@ public class ExportedData
 
     public ExportedData(List<SkillExported> skills, List<ItemExported> items, List<TagExported> tags, List<RecipeExported> recipes)
     {
-        this.Version = 3; // version of the file, to be changed when a breaking change is done. Eco Gnome will refuse to import files with older version.
+        this.Version = 3; // version of the file, to be changed when a breaking change is done. Fil-Eco backend will refuse to import files with older version.
         this.Skills = skills;
         this.Items = items;
         this.Tags = tags;

@@ -8,16 +8,16 @@ using Eco.Shared.Items;
 using Eco.Shared.Localization;
 using Eco.Shared.Logging;
 
-namespace FileroGnomeMod;
+namespace FilEcoMod;
 
-public static class FileroGnomeShop
+public static class FilEcoShop
 {
-    public static void SyncPrices(List<FileroGnomeItem> fileroPrices, StoreComponent storeComponent, FileroOfferType only = FileroOfferType.All, bool syncTags = true)
+    public static void SyncPrices(List<FilEcoItem> filEcoPrices, StoreComponent storeComponent, FilEcoOfferType only = FilEcoOfferType.All, bool syncTags = true)
     {
         List<StoreCategory> categories = only switch
         {
-            FileroOfferType.Buy => storeComponent.StoreData.BuyCategories.ToList(),
-            FileroOfferType.Sell => storeComponent.StoreData.SellCategories.ToList(),
+            FilEcoOfferType.Buy => storeComponent.StoreData.BuyCategories.ToList(),
+            FilEcoOfferType.Sell => storeComponent.StoreData.SellCategories.ToList(),
             _ => storeComponent.StoreData.SellCategories.Concat(storeComponent.StoreData.BuyCategories).ToList()
         };
 
@@ -28,7 +28,7 @@ public static class FileroGnomeShop
                 if (!syncTags && offer.IsTagOffer) continue;
 
                 var offerName = offer.IsTagOffer ? offer.Tag!.Name : offer.Stack.Item!.Name;
-                var associatedPrice = fileroPrices.Find(p => p.Name == offerName);
+                var associatedPrice = filEcoPrices.Find(p => p.Name == offerName);
 
                 if (associatedPrice is not null)
                 {
@@ -42,26 +42,26 @@ public static class FileroGnomeShop
         }
     }
 
-    public static void SyncCategories(Player player, List<FileroGnomeCategory> fileroCategories, StoreComponent storeComponent, FileroOfferType offerType = FileroOfferType.All, bool syncTags = true)
+    public static void SyncCategories(Player player, List<FilEcoCategory> filEcoCategories, StoreComponent storeComponent, FilEcoOfferType offerType = FilEcoOfferType.All, bool syncTags = true)
     {
-        if (offerType is FileroOfferType.Buy or FileroOfferType.All)
+        if (offerType is FilEcoOfferType.Buy or FilEcoOfferType.All)
         {
-            var fgCategories = fileroCategories.Where(p => p.OfferType == FileroOfferType.Buy).ToList();
+            var fgCategories = filEcoCategories.Where(p => p.OfferType == FilEcoOfferType.Buy).ToList();
             foreach (var category in fgCategories)
                 SyncCategory(player, category, storeComponent, isBuy: true, syncTags);
         }
 
-        if (offerType is FileroOfferType.Sell or FileroOfferType.All)
+        if (offerType is FilEcoOfferType.Sell or FilEcoOfferType.All)
         {
-            var fgCategories = fileroCategories.Where(p => p.OfferType == FileroOfferType.Sell).ToList();
+            var fgCategories = filEcoCategories.Where(p => p.OfferType == FilEcoOfferType.Sell).ToList();
             foreach (var category in fgCategories)
                 SyncCategory(player, category, storeComponent, isBuy: false, syncTags);
         }
     }
 
-    static void SyncCategory(Player player, FileroGnomeCategory category, StoreComponent storeComponent, bool isBuy, bool syncTags)
+    static void SyncCategory(Player player, FilEcoCategory category, StoreComponent storeComponent, bool isBuy, bool syncTags)
     {
-        Log.WriteLine(Localizer.DoStr($"[Filero] SyncCategory: name={category.Name}, isBuy={isBuy}, syncTags={syncTags}, items={category.Items.Count}"));
+        Log.WriteLine(Localizer.DoStr($"[Fil-Eco] SyncCategory: name={category.Name}, isBuy={isBuy}, syncTags={syncTags}, items={category.Items.Count}"));
         var itemIds = category.Items.Where(i => !i.IsTag && Item.GetType(i.Name) is not null).Select(i => Item.GetID(Item.GetType(i.Name))).ToList();
         var tagNames = syncTags
             ? category.Items.Where(i => i.IsTag && TagManager.Tag(i.Name) is not null).Select(i => i.Name).ToList()

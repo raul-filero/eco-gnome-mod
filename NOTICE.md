@@ -1,6 +1,6 @@
 # NOTICE
 
-Filero Gnome Mod es un fork independiente derivado de **Eco Gnome Mod**.
+Fil-Eco Mod es un fork independiente derivado de **Eco Gnome Mod**.
 
 ## Atribución original
 
@@ -13,14 +13,14 @@ Filero Gnome Mod es un fork independiente derivado de **Eco Gnome Mod**.
 
 Este fork ha sido renombrado por completo para poder coexistir en el mismo server ECO con el mod oficial sin conflictos de namespace ni de comando:
 
-- Namespace `EcoGnomeMod` → `FileroGnomeMod`
-- Tipos `EcoGnome*` → `FileroGnome*`
-- Enums `OfferType` / `GroupBy` / `YesNo` → `FileroOfferType` / `FileroGroupBy` / `FileroYesNo`
-- Comando `/EcoGnome` → `/FileroGnome` (+ aliases `fg*`)
-- Config `Configs/EcoGnome.eco` → `Configs/FileroGnome.eco`
-- Export `eco_gnome_data.json` → `filero_gnome_data.json`
-- DLL `EcoGnomeMod.dll` → `FileroGnomeMod.dll`
-- Sin backend por defecto (`FileroGnomeUrl=""`); los comandos de sync requieren backend propio configurado.
+- Namespace `EcoGnomeMod` → `FilEcoMod`
+- Tipos `EcoGnome*` → `FilEco*`
+- Enums `OfferType` / `GroupBy` / `YesNo` → `FilEcoOfferType` / `FilEcoGroupBy` / `FilEcoYesNo`
+- Comando `/EcoGnome` → `/FilEco` (+ aliases `fe*`)
+- Config `Configs/EcoGnome.eco` → `Configs/FilEco.eco`
+- Export `eco_gnome_data.json` → `fil_eco_data.json`
+- DLL `EcoGnomeMod.dll` → `FilEcoMod.dll`
+- Sin backend por defecto (`FilEcoUrl=""`); los comandos de sync requieren backend propio configurado en `https://fil-eco.hefaia.com`.
 
 ## Componentes derivados
 

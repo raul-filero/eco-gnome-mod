@@ -16,66 +16,66 @@ using Eco.Shared.Logging;
 using Eco.Shared.Math;
 using Eco.Shared.Networking;
 
-namespace FileroGnomeMod;
+namespace FilEcoMod;
 
 [ChatCommandHandler]
-public static class FileroGnomeChatCommand
+public static class FilEcoChatCommand
 {
-    [ChatCommand("Comandos del mod Filero Gnome (VILLA TEDA).")]
-    public static void FileroGnome(User user) { }
+    [ChatCommand("Comandos del mod Fil-Eco (VILLA TEDA).")]
+    public static void FilEco(User user) { }
 
-    [ChatSubCommand("FileroGnome", "Export server data to filero_gnome_data.json in the server root folder.", ChatAuthorizationLevel.Admin)]
+    [ChatSubCommand("FilEco", "Export server data to fil_eco_data.json in the server root folder.", ChatAuthorizationLevel.Admin)]
     public static void Export()
     {
         DataExporter.ExportAll();
     }
 
-    [ChatSubCommand("FileroGnome", "Register server on the Filero Gnome backend (requires FileroGnomeUrl configured).", "fgserver", ChatAuthorizationLevel.Admin)]
+    [ChatSubCommand("FilEco", "Register server on the Fil-Eco backend (requires FilEcoUrl configured).", "feserver", ChatAuthorizationLevel.Admin)]
     public static async Task RegisterServer(User user, string joinCode)
     {
         await CatchApiError(async () =>
         {
-            await FileroGnomeApi.RegisterServerAsync(joinCode, NetworkManager.ServerID.ToString());
+            await FilEcoApi.RegisterServerAsync(joinCode, NetworkManager.ServerID.ToString());
             user.Player?.MsgLocStr("Success");
         }, user);
     }
 
-    [ChatSubCommand("FileroGnome", "Register your Filero Gnome user account on this server.", "fguser", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FilEco", "Register your Fil-Eco user account on this server.", "feuser", ChatAuthorizationLevel.User)]
     public static async Task RegisterUser(User user, string userSecretId)
     {
         await CatchApiError(async () =>
         {
-            await FileroGnomeApi.RegisterUserAsync(NetworkManager.ServerID.ToString(), userSecretId, user.Id.ToString(), user.Name);
+            await FilEcoApi.RegisterUserAsync(NetworkManager.ServerID.ToString(), userSecretId, user.Id.ToString(), user.Name);
             user.Player?.MsgLocStr("Success");
         }, user);
     }
 
-    public static async Task SyncShop(User user, INetObject target, string dataContext, FileroOfferType scope, bool syncTags)
+    public static async Task SyncShop(User user, INetObject target, string dataContext, FilEcoOfferType scope, bool syncTags)
     {
         if (!EnsuresIsWorldObjectWithStoreComponent(user, target, out var worldObject)) return;
         if (!EnsuresFullAccess(user, worldObject)) return;
 
         await CatchApiError(async () =>
         {
-            var prices = await FileroGnomeApi.GetUserPricesAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), dataContext);
-            FileroGnomeShop.SyncPrices(prices, ((WorldObject)target).GetComponent<StoreComponent>(), scope, syncTags);
+            var prices = await FilEcoApi.GetUserPricesAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), dataContext);
+            FilEcoShop.SyncPrices(prices, ((WorldObject)target).GetComponent<StoreComponent>(), scope, syncTags);
 
             user.Player.Msg(Localizer.DoStr($"{ScopeLabel(scope)} prices successfully synchronized."));
         }, user);
     }
 
-    public static async Task CreateShop(User user, INetObject target, string filterSkill, int groupBy, string dataContext, FileroOfferType scope, bool syncTags)
+    public static async Task CreateShop(User user, INetObject target, string filterSkill, int groupBy, string dataContext, FilEcoOfferType scope, bool syncTags)
     {
-        Log.WriteLine(Localizer.DoStr($"[Filero] CreateShop chat command: scope={scope}, syncTags={syncTags}"));
+        Log.WriteLine(Localizer.DoStr($"[Fil-Eco] CreateShop chat command: scope={scope}, syncTags={syncTags}"));
         if (!EnsuresIsWorldObjectWithStoreComponent(user, target, out var worldObject)) return;
         if (!EnsuresFullAccess(user, worldObject)) return;
         var storeComponent = worldObject.GetComponent<StoreComponent>();
 
         await CatchApiError(async () =>
         {
-            var categories = await FileroGnomeApi.GetItemsToBuyAndSellAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), filterSkill, (FileroGroupBy)groupBy, dataContext);
-            FileroGnomeShop.SyncCategories(user.Player, categories, storeComponent, scope, syncTags);
-            FileroGnomeShop.SyncPrices(categories.SelectMany(c => c.Items).ToList(), storeComponent, scope, syncTags);
+            var categories = await FilEcoApi.GetItemsToBuyAndSellAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), filterSkill, (FilEcoGroupBy)groupBy, dataContext);
+            FilEcoShop.SyncCategories(user.Player, categories, storeComponent, scope, syncTags);
+            FilEcoShop.SyncPrices(categories.SelectMany(c => c.Items).ToList(), storeComponent, scope, syncTags);
 
             user.Player.Msg(Localizer.DoStr($"{ScopeLabel(scope)} offers successfully synchronized."));
         }, user);
@@ -87,14 +87,14 @@ public static class FileroGnomeChatCommand
         await SyncForSalePrices(user, forSaleObjects, dataContext);
     }
 
-    private static string ScopeLabel(FileroOfferType scope) => scope switch
+    private static string ScopeLabel(FilEcoOfferType scope) => scope switch
     {
-        FileroOfferType.Buy  => "Buy",
-        FileroOfferType.Sell => "Sell",
+        FilEcoOfferType.Buy  => "Buy",
+        FilEcoOfferType.Sell => "Sell",
         _                    => "Sell & Buy",
     };
 
-    [ChatSubCommand("FileroGnome", "Sync Filero Gnome prices on all for-sale objects in the room you're standing in.", "fgsyncroom", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FilEco", "Sync Fil-Eco prices on all for-sale objects in the room you're standing in.", "fesyncroom", ChatAuthorizationLevel.User)]
     public static async Task SyncRoom(User user, string dataContext = "")
     {
         var room = RoomData.Obj.GetNearestRoom(user.Position);
@@ -104,7 +104,7 @@ public static class FileroGnomeChatCommand
         await SyncForSalePrices(user, forSaleObjects, dataContext);
     }
 
-    [ChatSubCommand("FileroGnome", "Sync Filero Gnome prices on all for-sale objects on the deed you're standing on.", "fgsyncdeed", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FilEco", "Sync Fil-Eco prices on all for-sale objects on the deed you're standing on.", "fesyncdeed", ChatAuthorizationLevel.User)]
     public static async Task SyncDeed(User user, string dataContext = "")
     {
         var deed = PropertyManager.GetDeedWorldPos(user.Position.XZi());
@@ -115,25 +115,25 @@ public static class FileroGnomeChatCommand
         await SyncForSalePrices(user, forSaleObjects, dataContext);
     }
 
-    [ChatSubCommand("FileroGnome", "Open a browser that joins the Filero Gnome server.", "fgjoin", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FilEco", "Open a browser that joins the Fil-Eco server.", "fejoin", ChatAuthorizationLevel.User)]
     public static void Join(User user, INetObject target)
     {
-        var url = GetFileroGnomeDisplayUrl();
-        if (string.IsNullOrEmpty(url)) { user.Player?.Msg(Localizer.DoStr("Filero Gnome backend no configurado.")); return; }
+        var url = GetFilEcoDisplayUrl();
+        if (string.IsNullOrEmpty(url)) { user.Player?.Msg(Localizer.DoStr("Fil-Eco backend no configurado.")); return; }
         user.OpenWebpage(url + $"/join-server?ecoServerId={NetworkManager.ServerID.ToString()}");
     }
 
-    [ChatSubCommand("FileroGnome", "Open the Filero Gnome website.", "fgopen", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FilEco", "Open the Fil-Eco website.", "feopen", ChatAuthorizationLevel.User)]
     public static void Open(User user, INetObject target)
     {
-        var url = GetFileroGnomeDisplayUrl();
-        if (string.IsNullOrEmpty(url)) { user.Player?.Msg(Localizer.DoStr("Filero Gnome backend no configurado.")); return; }
+        var url = GetFilEcoDisplayUrl();
+        if (string.IsNullOrEmpty(url)) { user.Player?.Msg(Localizer.DoStr("Fil-Eco backend no configurado.")); return; }
         user.OpenWebpage(url + $"/open?ecoServerId={NetworkManager.ServerID.ToString()}");
     }
 
-    private static string GetFileroGnomeDisplayUrl()
+    private static string GetFilEcoDisplayUrl()
     {
-        return FileroGnomePlugin.Obj.Config.FileroGnomeUrlReverseProxy == "" ? FileroGnomePlugin.Obj.Config.FileroGnomeUrl : FileroGnomePlugin.Obj.Config.FileroGnomeUrlReverseProxy;
+        return FilEcoPlugin.Obj.Config.FilEcoUrlReverseProxy == "" ? FilEcoPlugin.Obj.Config.FilEcoUrl : FilEcoPlugin.Obj.Config.FilEcoUrlReverseProxy;
     }
 
     private static bool EnsuresIsWorldObjectWithStoreComponent(User user, INetObject target, out WorldObject worldObject)
@@ -177,7 +177,7 @@ public static class FileroGnomeChatCommand
 
         await CatchApiError(async () =>
         {
-            var prices = await FileroGnomeApi.GetUserPricesAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), dataContext);
+            var prices = await FilEcoApi.GetUserPricesAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), dataContext);
             var updated = 0;
             foreach (var forSale in forSaleObjects)
             {
@@ -199,7 +199,7 @@ public static class FileroGnomeChatCommand
         {
             await action();
         }
-        catch (FileroApiException ex)
+        catch (FilEcoApiException ex)
         {
             user.Player?.Msg(Localizer.DoStr(ex.Message));
         }

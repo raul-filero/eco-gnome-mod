@@ -4,8 +4,8 @@
       <TargetFramework>net10.0-windows</TargetFramework>
       <ImplicitUsings>enable</ImplicitUsings>
       <Nullable>enable</Nullable>
-      <RootNamespace>FileroGnomeMod</RootNamespace>
-      <AssemblyName>FileroGnomeMod</AssemblyName>
+      <RootNamespace>FilEcoMod</RootNamespace>
+      <AssemblyName>FilEcoMod</AssemblyName>
     </PropertyGroup>
 
     <ItemGroup>
