@@ -1,21 +1,34 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Eco.Gameplay.Items;
 using Eco.Mods.TechTree;
 
-namespace EcoGnomeMod;
+namespace FileroGnomeMod;
 
-public static class EcoGnomeApi
+public static class FileroGnomeApi
 {
+    private static void EnsureBackendConfigured()
+    {
+        if (string.IsNullOrEmpty(FileroGnomePlugin.Obj.Config.FileroGnomeUrl))
+        {
+            throw new FileroApiException(
+                "Filero Gnome backend no configurado. " +
+                "Edita Configs/FileroGnome.eco y rellena FileroGnomeUrl con la URL de tu instancia. " +
+                "Mientras tanto, los comandos de sync están desactivados (DataExporter sigue funcionando)."
+            );
+        }
+    }
+
     public static async Task RegisterServerAsync(string joinCode, string ecoServerId)
     {
+        EnsureBackendConfigured();
         using var httpClient = new HttpClient();
-        var requestUrl = $"{EcoGnomePlugin.Obj.Config.EcoGnomeUrl}/api/eco/register-server?joinCode={Uri.EscapeDataString(joinCode)}&ecoServerId={Uri.EscapeDataString(ecoServerId)}";
+        var requestUrl = $"{FileroGnomePlugin.Obj.Config.FileroGnomeUrl}/api/eco/register-server?joinCode={Uri.EscapeDataString(joinCode)}&ecoServerId={Uri.EscapeDataString(ecoServerId)}";
         var response = await httpClient.GetAsync(requestUrl);
 
         switch (response.StatusCode)
         {
             case System.Net.HttpStatusCode.BadRequest:
-                throw new EcoApiException(await response.Content.ReadAsStringAsync());
+                throw new FileroApiException(await response.Content.ReadAsStringAsync());
             case System.Net.HttpStatusCode.OK:
                 return;
             default:
@@ -25,8 +38,9 @@ public static class EcoGnomeApi
 
     public static async Task RegisterUserAsync(string ecoServerId, string userSecretId, string ecoUserId, string serverPseudo)
     {
+        EnsureBackendConfigured();
         using var httpClient = new HttpClient();
-        var requestUrl = $"{EcoGnomePlugin.Obj.Config.EcoGnomeUrl}/api/eco/register-user" +
+        var requestUrl = $"{FileroGnomePlugin.Obj.Config.FileroGnomeUrl}/api/eco/register-user" +
                          $"?ecoServerId={Uri.EscapeDataString(ecoServerId)}" +
                          $"&userSecretId={Uri.EscapeDataString(userSecretId)}" +
                          $"&ecoUserId={Uri.EscapeDataString(ecoUserId)}" +
@@ -36,7 +50,7 @@ public static class EcoGnomeApi
         switch (response.StatusCode)
         {
             case System.Net.HttpStatusCode.BadRequest:
-                throw new EcoApiException(await response.Content.ReadAsStringAsync());
+                throw new FileroApiException(await response.Content.ReadAsStringAsync());
             case System.Net.HttpStatusCode.OK:
                 return;
             default:
@@ -44,10 +58,11 @@ public static class EcoGnomeApi
         }
     }
 
-    public static async Task<List<EcoGnomeItem>> GetUserPricesAsync(string ecoServerId, string ecoUserId, string dataContext)
+    public static async Task<List<FileroGnomeItem>> GetUserPricesAsync(string ecoServerId, string ecoUserId, string dataContext)
     {
+        EnsureBackendConfigured();
         using var httpClient = new HttpClient();
-        var requestUrl = $"{EcoGnomePlugin.Obj.Config.EcoGnomeUrl}/api/eco/user-prices" +
+        var requestUrl = $"{FileroGnomePlugin.Obj.Config.FileroGnomeUrl}/api/eco/user-prices" +
                          $"?ecoServerId={Uri.EscapeDataString(ecoServerId)}" +
                          $"&ecoUserId={Uri.EscapeDataString(ecoUserId)}" +
                          $"&context={Uri.EscapeDataString(dataContext)}";
@@ -56,20 +71,21 @@ public static class EcoGnomeApi
         switch (response.StatusCode)
         {
             case System.Net.HttpStatusCode.BadRequest:
-                throw new EcoApiException(await response.Content.ReadAsStringAsync());
+                throw new FileroApiException(await response.Content.ReadAsStringAsync());
             case System.Net.HttpStatusCode.OK:
                 var jsonResponse = await response.Content.ReadAsStringAsync();
-                var prices = JsonConvert.DeserializeObject<List<EcoGnomeItem>>(jsonResponse);
+                var prices = JsonConvert.DeserializeObject<List<FileroGnomeItem>>(jsonResponse);
                 return prices ?? [];
             default:
                 throw new Exception(await response.Content.ReadAsStringAsync());
         }
     }
 
-    public static async Task<List<EcoGnomeCategory>> GetItemsToBuyAndSellAsync(string ecoServerId, string ecoUserId, string filterSkill, GroupBy groupBy, string dataContext)
+    public static async Task<List<FileroGnomeCategory>> GetItemsToBuyAndSellAsync(string ecoServerId, string ecoUserId, string filterSkill, FileroGroupBy groupBy, string dataContext)
     {
+        EnsureBackendConfigured();
         using var httpClient = new HttpClient();
-        var requestUrl = $"{EcoGnomePlugin.Obj.Config.EcoGnomeUrl}/api/eco/categories-items-v2" +
+        var requestUrl = $"{FileroGnomePlugin.Obj.Config.FileroGnomeUrl}/api/eco/categories-items-v2" +
                          $"?ecoServerId={Uri.EscapeDataString(ecoServerId)}" +
                          $"&ecoUserId={Uri.EscapeDataString(ecoUserId)}" +
                          $"&filterSkill={Uri.EscapeDataString(filterSkill)}" +
@@ -80,10 +96,10 @@ public static class EcoGnomeApi
         switch (response.StatusCode)
         {
             case System.Net.HttpStatusCode.BadRequest:
-                throw new EcoApiException(await response.Content.ReadAsStringAsync());
+                throw new FileroApiException(await response.Content.ReadAsStringAsync());
             case System.Net.HttpStatusCode.OK:
                 var jsonResponse = await response.Content.ReadAsStringAsync();
-                var prices = JsonConvert.DeserializeObject<List<EcoGnomeCategory>>(jsonResponse);
+                var prices = JsonConvert.DeserializeObject<List<FileroGnomeCategory>>(jsonResponse);
                 return prices ?? [];
             default:
                 throw new Exception(await response.Content.ReadAsStringAsync());
@@ -91,19 +107,19 @@ public static class EcoGnomeApi
     }
 }
 
-public class EcoGnomeCategory(string name, OfferType offerType, List<EcoGnomeItem> items)
+public class FileroGnomeCategory(string name, FileroOfferType offerType, List<FileroGnomeItem> items)
 {
     [JsonProperty(nameof(Name))]
     public string Name { get; set; } = name;
 
     [JsonProperty(nameof(OfferType))]
-    public OfferType OfferType { get; set; } = offerType;
+    public FileroOfferType OfferType { get; set; } = offerType;
 
     [JsonProperty(nameof(Items))]
-    public List<EcoGnomeItem> Items { get; set; } = items;
+    public List<FileroGnomeItem> Items { get; set; } = items;
 }
 
-public class EcoGnomeItem(string name, decimal price, int minDurability = -1, int maxDurability = -1, int minIntegrity = -1, int maxIntegrity = -1)
+public class FileroGnomeItem(string name, decimal price, int minDurability = -1, int maxDurability = -1, int minIntegrity = -1, int maxIntegrity = -1)
 {
     [JsonProperty(nameof(Name))]
     public string Name { get; set; } = name;
@@ -126,4 +142,4 @@ public class EcoGnomeItem(string name, decimal price, int minDurability = -1, in
     [JsonIgnore] public bool IsTag => Item.GetType(this.Name) is null && TagManager.Tag(this.Name) is not null;
 }
 
-public class EcoApiException(string message) : Exception(message);
+public class FileroApiException(string message) : Exception(message);

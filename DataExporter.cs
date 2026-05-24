@@ -16,7 +16,7 @@ using Eco.Shared.Localization;
 using Eco.Shared.Utils;
 using Newtonsoft.Json;
 
-namespace EcoGnomeMod;
+namespace FileroGnomeMod;
 
 public static class DataExporter
 {
@@ -45,7 +45,7 @@ public static class DataExporter
                 RecipeManager.AllRecipeFamilies.SelectMany(recipeFamily => recipeFamily.Recipes.Select(recipe => new RecipeExported(recipeFamily, recipe, TalentManager.AllTalents))).ToList()
             );
 
-            File.WriteAllText("eco_gnome_data.json", JsonConvert.SerializeObject(data, options));
+            File.WriteAllText("filero_gnome_data.json", JsonConvert.SerializeObject(data, options));
         }
         catch (Exception e)
         {

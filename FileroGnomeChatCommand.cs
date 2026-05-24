@@ -1,4 +1,4 @@
-﻿using Eco.Gameplay.Auth;
+using Eco.Gameplay.Auth;
 using Eco.Gameplay.Components;
 using Eco.Gameplay.Components.Store;
 using Eco.Gameplay.Items;
@@ -16,55 +16,55 @@ using Eco.Shared.Logging;
 using Eco.Shared.Math;
 using Eco.Shared.Networking;
 
-namespace EcoGnomeMod;
+namespace FileroGnomeMod;
 
 [ChatCommandHandler]
-public static class EcoGnomeChatCommand
+public static class FileroGnomeChatCommand
 {
-    [ChatCommand("Shows commands for EcoGnome manipulation.")]
-    public static void EcoGnome(User user) { }
+    [ChatCommand("Comandos del mod Filero Gnome (VILLA TEDA).")]
+    public static void FileroGnome(User user) { }
 
-    [ChatSubCommand("EcoGnome", "Export data as json in the server folder", ChatAuthorizationLevel.Admin)]
+    [ChatSubCommand("FileroGnome", "Export server data to filero_gnome_data.json in the server root folder.", ChatAuthorizationLevel.Admin)]
     public static void Export()
     {
         DataExporter.ExportAll();
     }
 
-    [ChatSubCommand("EcoGnome", "Register server so users can synchronize their EcoGnome prices with their shops", "egserver", ChatAuthorizationLevel.Admin)]
+    [ChatSubCommand("FileroGnome", "Register server on the Filero Gnome backend (requires FileroGnomeUrl configured).", "fgserver", ChatAuthorizationLevel.Admin)]
     public static async Task RegisterServer(User user, string joinCode)
     {
         await CatchApiError(async () =>
         {
-            await EcoGnomeApi.RegisterServerAsync(joinCode, NetworkManager.ServerID.ToString());
+            await FileroGnomeApi.RegisterServerAsync(joinCode, NetworkManager.ServerID.ToString());
             user.Player?.MsgLocStr("Success");
         }, user);
     }
 
-    [ChatSubCommand("EcoGnome", "Register EcoGnome user so you can synchronize your EcoGnome prices with your shops", "eguser", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FileroGnome", "Register your Filero Gnome user account on this server.", "fguser", ChatAuthorizationLevel.User)]
     public static async Task RegisterUser(User user, string userSecretId)
     {
         await CatchApiError(async () =>
         {
-            await EcoGnomeApi.RegisterUserAsync(NetworkManager.ServerID.ToString(), userSecretId, user.Id.ToString(), user.Name);
+            await FileroGnomeApi.RegisterUserAsync(NetworkManager.ServerID.ToString(), userSecretId, user.Id.ToString(), user.Name);
             user.Player?.MsgLocStr("Success");
         }, user);
     }
 
-    public static async Task SyncShop(User user, INetObject target, string dataContext, OfferType scope, bool syncTags)
+    public static async Task SyncShop(User user, INetObject target, string dataContext, FileroOfferType scope, bool syncTags)
     {
         if (!EnsuresIsWorldObjectWithStoreComponent(user, target, out var worldObject)) return;
         if (!EnsuresFullAccess(user, worldObject)) return;
 
         await CatchApiError(async () =>
         {
-            var prices = await EcoGnomeApi.GetUserPricesAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), dataContext);
-            EcoGnomeShop.SyncPrices(prices, ((WorldObject)target).GetComponent<StoreComponent>(), scope, syncTags);
+            var prices = await FileroGnomeApi.GetUserPricesAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), dataContext);
+            FileroGnomeShop.SyncPrices(prices, ((WorldObject)target).GetComponent<StoreComponent>(), scope, syncTags);
 
             user.Player.Msg(Localizer.DoStr($"{ScopeLabel(scope)} prices successfully synchronized."));
         }, user);
     }
 
-    public static async Task CreateShop(User user, INetObject target, string filterSkill, int groupBy, string dataContext, OfferType scope, bool syncTags)
+    public static async Task CreateShop(User user, INetObject target, string filterSkill, int groupBy, string dataContext, FileroOfferType scope, bool syncTags)
     {
         Log.WriteLine(Localizer.DoStr($"[Filero] CreateShop chat command: scope={scope}, syncTags={syncTags}"));
         if (!EnsuresIsWorldObjectWithStoreComponent(user, target, out var worldObject)) return;
@@ -73,9 +73,9 @@ public static class EcoGnomeChatCommand
 
         await CatchApiError(async () =>
         {
-            var categories = await EcoGnomeApi.GetItemsToBuyAndSellAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), filterSkill, (GroupBy)groupBy, dataContext);
-            EcoGnomeShop.SyncCategories(user.Player, categories, storeComponent, scope, syncTags);
-            EcoGnomeShop.SyncPrices(categories.SelectMany(c => c.Items).ToList(), storeComponent, scope, syncTags);
+            var categories = await FileroGnomeApi.GetItemsToBuyAndSellAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), filterSkill, (FileroGroupBy)groupBy, dataContext);
+            FileroGnomeShop.SyncCategories(user.Player, categories, storeComponent, scope, syncTags);
+            FileroGnomeShop.SyncPrices(categories.SelectMany(c => c.Items).ToList(), storeComponent, scope, syncTags);
 
             user.Player.Msg(Localizer.DoStr($"{ScopeLabel(scope)} offers successfully synchronized."));
         }, user);
@@ -87,14 +87,14 @@ public static class EcoGnomeChatCommand
         await SyncForSalePrices(user, forSaleObjects, dataContext);
     }
 
-    private static string ScopeLabel(OfferType scope) => scope switch
+    private static string ScopeLabel(FileroOfferType scope) => scope switch
     {
-        OfferType.Buy  => "Buy",
-        OfferType.Sell => "Sell",
-        _              => "Sell & Buy",
+        FileroOfferType.Buy  => "Buy",
+        FileroOfferType.Sell => "Sell",
+        _                    => "Sell & Buy",
     };
 
-    [ChatSubCommand("EcoGnome", "Sync EcoGnome prices on all for-sale objects in the room you're standing in.", "egsyncroom", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FileroGnome", "Sync Filero Gnome prices on all for-sale objects in the room you're standing in.", "fgsyncroom", ChatAuthorizationLevel.User)]
     public static async Task SyncRoom(User user, string dataContext = "")
     {
         var room = RoomData.Obj.GetNearestRoom(user.Position);
@@ -104,7 +104,7 @@ public static class EcoGnomeChatCommand
         await SyncForSalePrices(user, forSaleObjects, dataContext);
     }
 
-    [ChatSubCommand("EcoGnome", "Sync EcoGnome prices on all for-sale objects on the deed you're standing on.", "egsyncdeed", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FileroGnome", "Sync Filero Gnome prices on all for-sale objects on the deed you're standing on.", "fgsyncdeed", ChatAuthorizationLevel.User)]
     public static async Task SyncDeed(User user, string dataContext = "")
     {
         var deed = PropertyManager.GetDeedWorldPos(user.Position.XZi());
@@ -115,21 +115,25 @@ public static class EcoGnomeChatCommand
         await SyncForSalePrices(user, forSaleObjects, dataContext);
     }
 
-    [ChatSubCommand("EcoGnome", "Open a browser that allows to join Eco Gnome Server.", "egjoin", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FileroGnome", "Open a browser that joins the Filero Gnome server.", "fgjoin", ChatAuthorizationLevel.User)]
     public static void Join(User user, INetObject target)
     {
-        user.OpenWebpage(GetEcoGnomeDisplayUrl() + $"/join-server?ecoServerId={NetworkManager.ServerID.ToString()}");
+        var url = GetFileroGnomeDisplayUrl();
+        if (string.IsNullOrEmpty(url)) { user.Player?.Msg(Localizer.DoStr("Filero Gnome backend no configurado.")); return; }
+        user.OpenWebpage(url + $"/join-server?ecoServerId={NetworkManager.ServerID.ToString()}");
     }
 
-    [ChatSubCommand("EcoGnome", "Open Eco Gnome website.", "egopen", ChatAuthorizationLevel.User)]
+    [ChatSubCommand("FileroGnome", "Open the Filero Gnome website.", "fgopen", ChatAuthorizationLevel.User)]
     public static void Open(User user, INetObject target)
     {
-        user.OpenWebpage(GetEcoGnomeDisplayUrl() + $"/open?ecoServerId={NetworkManager.ServerID.ToString()}");
+        var url = GetFileroGnomeDisplayUrl();
+        if (string.IsNullOrEmpty(url)) { user.Player?.Msg(Localizer.DoStr("Filero Gnome backend no configurado.")); return; }
+        user.OpenWebpage(url + $"/open?ecoServerId={NetworkManager.ServerID.ToString()}");
     }
 
-    private static string GetEcoGnomeDisplayUrl()
+    private static string GetFileroGnomeDisplayUrl()
     {
-        return EcoGnomePlugin.Obj.Config.EcoGnomeUrlReverseProxy == "" ? EcoGnomePlugin.Obj.Config.EcoGnomeUrl : EcoGnomePlugin.Obj.Config.EcoGnomeUrlReverseProxy;
+        return FileroGnomePlugin.Obj.Config.FileroGnomeUrlReverseProxy == "" ? FileroGnomePlugin.Obj.Config.FileroGnomeUrl : FileroGnomePlugin.Obj.Config.FileroGnomeUrlReverseProxy;
     }
 
     private static bool EnsuresIsWorldObjectWithStoreComponent(User user, INetObject target, out WorldObject worldObject)
@@ -173,7 +177,7 @@ public static class EcoGnomeChatCommand
 
         await CatchApiError(async () =>
         {
-            var prices = await EcoGnomeApi.GetUserPricesAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), dataContext);
+            var prices = await FileroGnomeApi.GetUserPricesAsync(NetworkManager.ServerID.ToString(), user.Id.ToString(), dataContext);
             var updated = 0;
             foreach (var forSale in forSaleObjects)
             {
@@ -195,7 +199,7 @@ public static class EcoGnomeChatCommand
         {
             await action();
         }
-        catch (EcoApiException ex)
+        catch (FileroApiException ex)
         {
             user.Player?.Msg(Localizer.DoStr(ex.Message));
         }
@@ -206,4 +210,3 @@ public static class EcoGnomeChatCommand
         }
     }
 }
-

@@ -1,60 +1,61 @@
-# Eco Gnome Mod
+# Filero Gnome Mod
 
-## Optional server mod of [Eco Gnome](https://eco-gnome.com)
+Mod server para [ECO](https://play.eco/) que exporta los datos del server a un JSON listo para ser consumido por una calculadora web propia. Pensado para el server **VILLA TEDA** (admin: Filero).
 
-This repository contains the Data Extractor part of [Eco Gnome](https://eco-gnome.com).
-It allows to extract your specific server configuration (skills, recipes, items, ...) to visualize and calculate their prices on the [Eco Gnome](https://eco-gnome.com) website.
-The extracted file is created in your server root folder: `eco_gnome_data.json`.
+> Fork independiente de [Eco Gnome](https://github.com/Eco-Gnome/eco-gnome-mod) (Zangdar & Joridan, MIT). Ver [`NOTICE.md`](./NOTICE.md) para atribución completa.
 
-It also lets users synchronize prices between their Eco shops and Eco Gnome, either through chat commands or directly from the in-game Store UI.
+## Diferencias clave respecto a Eco Gnome oficial
 
-## Chat commands
+- **Coexiste**: namespaces, tipos, comando, config y DLL renombrados — los dos mods pueden estar instalados a la vez en el mismo server.
+- **Independiente**: no sincroniza con `eco-gnome.com`. Por defecto `FileroGnomeUrl` está vacío; los comandos de sync de precios quedan inactivos hasta que se configure un backend propio.
+- **Exporta** `filero_gnome_data.json` en la raíz del server al arrancar (o con `/FileroGnome export`).
+
+## Instalación
+
+Compila el `.dll`:
+
+```bash
+dotnet restore
+dotnet build -c Release
+```
+
+DLL output: `bin/Release/net10.0-windows/FileroGnomeMod.dll`.
+
+Sube `FileroGnomeMod.dll` y `StoreObject.cs` a `Mods/UserCode/FileroGnomeMod/` en tu server ECO.
+
+## Comandos chat
 
 ### Setup
 
-- `/EcoGnome registerserver {JoinCode}` _(admin, alias `egserver`)_ — Register the server on Eco Gnome. To be launched once during server setup.
-- `/EcoGnome registeruser {SecretId}` _(alias `eguser`)_ — Register your Eco Gnome account on this server. To be launched once per user.
-- `/EcoGnome export` _(admin)_ — Re-export the server data to `eco_gnome_data.json`. The export also runs automatically on server start.
+- `/FileroGnome export` _(admin)_ — Re-exporta los datos a `filero_gnome_data.json`. Se ejecuta automáticamente al arrancar el server.
+- `/FileroGnome registerserver {JoinCode}` _(admin, alias `fgserver`)_ — Registra el server en el backend Filero Gnome (requiere backend configurado).
+- `/FileroGnome registeruser {SecretId}` _(alias `fguser`)_ — Registra tu cuenta en este server.
 
-### Open Eco Gnome
+### Web
 
-- `/EcoGnome open` _(alias `egopen`)_ — Open the Eco Gnome website in your default browser. If the server is registered and you have joined it, you will be switched to this server.
-- `/EcoGnome join` _(alias `egjoin`)_ — Open Eco Gnome and join this server (if it has been registered).
+- `/FileroGnome open` _(alias `fgopen`)_ — Abre la web Filero Gnome (requiere backend).
+- `/FileroGnome join` _(alias `fgjoin`)_ — Abre la web y entra a este server.
 
-### For-sale objects bulk sync
+### Sync tiendas
 
-- `/EcoGnome syncroom {ContextName}` _(alias `egsyncroom`)_ — Update the price of every authorized for-sale world object in the room you are standing in, using your Eco Gnome prices. `ContextName` is optional; leave it blank to use the default context.
-- `/EcoGnome syncdeed {ContextName}` _(alias `egsyncdeed`)_ — Same as `syncroom`, but applied to every authorized for-sale object on the deed you are standing on.
+- `/FileroGnome syncroom {Context?}` _(alias `fgsyncroom`)_ — Actualiza precios de todos los objetos en venta en la sala.
+- `/FileroGnome syncdeed {Context?}` _(alias `fgsyncdeed`)_ — Idem para todos los objetos en venta del deed.
 
-> Shop sync commands (`syncshop`, `createshop`, ...) have been replaced by the in-game **Eco Gnome** component on stores — see below.
+## Configuración
 
-## In-game Eco Gnome component
+Archivo `Configs/FileroGnome.eco`:
 
-Stores (`StoreObject`, `WoodShopCartObject`) now expose an **Eco Gnome** tab with the following options and buttons:
+- `FileroGnomeUrl` — URL del backend Filero Gnome (calculadora web). **Default: vacío.**
+- `FileroGnomeUrlReverseProxy` — Alias opcional cuando hay un reverse proxy delante.
 
-- **Context Name** — Name of the Eco Gnome context to pull prices from. Leave empty to use the default context.
-- **Scope** — Which side of the offers the buttons act on: `All` (buys + sells), `Buy` only, or `Sell` only.
-- **Sync Tags** — When set to `Yes`, tag-based offers are also created/updated. Set to `No` to leave existing tag offers untouched.
-- **Sync Prices** _(button)_ — Update the prices of offers already present in the store from your Eco Gnome prices. Does not add or remove offers. Honors **Scope** and **Sync Tags**.
-- **Group By** — How offers are grouped into categories when new ones are created by **Sync Offers** (`None`, `Margin`, `Skill`).
-- **Filter Skills** — Restrict **Sync Offers** to items tied to these skills. Leave empty to include every skill.
-- **Sync Offers** _(button)_ — Full sync: adds missing items/tags, updates prices of existing ones, and removes offers no longer tracked in Eco Gnome. Honors **Scope** and **Sync Tags**.
-- **For Sale Sync Radius** — Radius (in blocks) used by the **Sync For Sale Area** button to find for-sale objects around the store.
-- **Sync For Sale Area** _(button)_ — Update the prices of every for-sale world object around this store (within the configured radius) from your Eco Gnome prices.
+Mientras `FileroGnomeUrl` esté vacío, los comandos de sync de precios devuelven el aviso _"backend no configurado"_ pero el `DataExporter` sigue generando el JSON.
 
-A shortcut interaction is also available: **Shift + Right-click** on a store triggers **Sync Prices with Eco Gnome** using the component's current settings.
+## Tab Filero Gnome en stores
 
-## Configuration
+Cada `StoreObject` y `WoodShopCartObject` gana un tab **Filero Gnome** con los mismos controles que el oficial (Context, Scope, Sync Tags, Group By, Filter Skills, Sync Prices, Sync Offers, Sync For Sale Area).
 
-The plugin creates a config file `Configs/EcoGnome.eco` with:
+**Shift + Click derecho** sobre un store dispara _Sync Prices_ con la configuración actual del tab.
 
-- `EcoGnomeUrl` — Default `https://eco-gnome.com`. URL used to talk to the Eco Gnome API.
-- `EcoGnomeUrlReverseProxy` — Optional. When set, this URL is used for the user-facing links opened by `/EcoGnome open` and `/EcoGnome join` (useful when Eco Gnome is hosted behind a reverse proxy).
+## Licencia
 
-## Installation
-
-Download the latest `EcoGnomeMod.dll` and `StoreObject.cs` from the [Releases page](https://github.com/Eco-Gnome/eco-gnome-mod/releases) and drop them in `Mods/UserCode` in your server.
-
-## Contact
-Zangdar (Discord: `#zangdar1111`)
-Joridan (Discord: `#joridan`)
+MIT — ver [`LICENSE`](./LICENSE) (si existe en el upstream) y [`NOTICE.md`](./NOTICE.md).
