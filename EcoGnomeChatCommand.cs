@@ -66,7 +66,7 @@ public static class EcoGnomeChatCommand
 
     public static async Task CreateShop(User user, INetObject target, string filterSkill, int groupBy, string dataContext, OfferType scope, bool syncTags)
     {
-        Log.WriteLine(Localizer.DoStr($"[EcoGnome] CreateShop chat command: scope={scope}, syncTags={syncTags}"));
+        Log.WriteLine(Localizer.DoStr($"[Filero] CreateShop chat command: scope={scope}, syncTags={syncTags}"));
         if (!EnsuresIsWorldObjectWithStoreComponent(user, target, out var worldObject)) return;
         if (!EnsuresFullAccess(user, worldObject)) return;
         var storeComponent = worldObject.GetComponent<StoreComponent>();

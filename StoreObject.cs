@@ -56,14 +56,14 @@ namespace Eco.Mods.TechTree
         public static IEcoGnomeChatCommand Obj;
     }
 
-    [Serialized, CreateComponentTabLoc("Eco Gnome", true), HasIcon("StoreComponent"), Priority(1000)]
+    [Serialized, CreateComponentTabLoc("Filero Gnome", true), HasIcon("StoreComponent"), Priority(1000)]
     public class EcoGnomeComponent : WorldObjectComponent
     {
         public override WorldObjectComponentClientAvailability Availability => WorldObjectComponentClientAvailability.Always;
         [SyncToView] public override string IconName => "StoreComponent";
 
         [SyncToView, Autogen, Sort(0), UITypeName("GeneralHeader")]
-        public string Title => "Eco Gnome";
+        public string Title => "Filero Gnome — VILLA TEDA";
 
         [Eco(AccessType.FullAccess), Sort(1), Description("Name of the context in EcoGnome. Leave empty for default context.")]
         public string ContextName { get; set; } = "";
@@ -95,13 +95,13 @@ namespace Eco.Mods.TechTree
         [Interaction(InteractionTrigger.RightClick, "Sync Prices with Eco Gnome", InteractionModifier.Shift, authRequired: AccessType.FullAccess)]
         public void SyncShop(Player player, InteractionTriggerInfo triggerInfo, InteractionTarget target)
         {
-            Log.WriteLine(Localizer.DoStr($"[EcoGnome] SyncShop interaction: SyncTags={this.SyncTags}, Scope={this.Scope}"));
+            Log.WriteLine(Localizer.DoStr($"[Filero] SyncShop interaction: SyncTags={this.SyncTags}, Scope={this.Scope}"));
             EcoGnomeChatCommandRegistry.Obj!.SyncShop(player.User, this.Parent, this.ContextName, this.Scope, this.SyncTags == YesNo.Yes);
         }
 
         private void SyncOffersInternal(Player player)
         {
-            Log.WriteLine(Localizer.DoStr($"[EcoGnome] SyncOffers button: SyncTags={this.SyncTags}, Scope={this.Scope}"));
+            Log.WriteLine(Localizer.DoStr($"[Filero] SyncOffers button: SyncTags={this.SyncTags}, Scope={this.Scope}"));
             EcoGnomeChatCommandRegistry.Obj!.CreateShop(
                 player.User,
                 this.Parent,

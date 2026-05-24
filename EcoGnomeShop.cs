@@ -61,7 +61,7 @@ public static class EcoGnomeShop
 
     static void SyncCategory(Player player, EcoGnomeCategory category, StoreComponent storeComponent, bool isBuy, bool syncTags)
     {
-        Log.WriteLine(Localizer.DoStr($"[EcoGnome] SyncCategory: name={category.Name}, isBuy={isBuy}, syncTags={syncTags}, items={category.Items.Count}"));
+        Log.WriteLine(Localizer.DoStr($"[Filero] SyncCategory: name={category.Name}, isBuy={isBuy}, syncTags={syncTags}, items={category.Items.Count}"));
         var itemIds = category.Items.Where(i => !i.IsTag && Item.GetType(i.Name) is not null).Select(i => Item.GetID(Item.GetType(i.Name))).ToList();
         var tagNames = syncTags
             ? category.Items.Where(i => i.IsTag && TagManager.Tag(i.Name) is not null).Select(i => i.Name).ToList()

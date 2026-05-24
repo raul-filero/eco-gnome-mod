@@ -14,8 +14,8 @@ public class EcoGnomeMod: IModInit
     public static ModRegistration Register() => new()
     {
         ModName = "EcoGnome",
-        ModDescription = "Eco Gnome allows you to calculate your prices like a chef, thanks to an external website",
-        ModDisplayName = "Eco Gnome"
+        ModDescription = "Filero Gnome — calculadora de precios profit-optimized para VILLA TEDA. Basado en Eco Gnome (Zangdar & Joridan, MIT).",
+        ModDisplayName = "Filero Gnome (VILLA TEDA)"
     };
 }
 

@@ -8,15 +8,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\Eco.Core\Eco.Core.csproj" />
-      <ProjectReference Include="..\..\Eco.Gameplay\Eco.Gameplay.csproj" />
-      <ProjectReference Include="..\..\Eco.Mods\Eco.Mods.csproj" />
-      <ProjectReference Include="..\..\Eco.Plugins\Eco.Plugins.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Compile Remove="StoreObject.cs" />
-      <None Include="StoreObject.cs" />
+      <PackageReference Include="Eco.ReferenceAssemblies" Version="0.13.0.3-beta-release-1015" />
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+      <PackageReference Include="NetFabric.Hyperlinq.Abstractions" Version="1.3.0" />
     </ItemGroup>
 
 </Project>
